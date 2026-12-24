@@ -13,6 +13,8 @@ expression: bench
     - Set({bench::library/panic_unwind})
     - Set({bench::library/proc_macro})
     - Set({bench::library/rustc-std-workspace-core})
+    - Set({bench::library/scarlet-abi})
+    - Set({bench::library/scarlet-sys})
     - Set({bench::library/std})
     - Set({bench::library/std_detect})
     - Set({bench::library/sysroot})
