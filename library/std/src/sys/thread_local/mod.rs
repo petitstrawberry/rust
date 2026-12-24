@@ -203,6 +203,8 @@ pub(crate) mod key {
                 TLS_CLEANUP_OFFSET, TLS_MAPPING_SIZE, ensure_native_tls, native_errno_location,
                 run_dtors,
             };
+            #[cfg(target_arch = "x86_64")]
+            pub(crate) use scarlet::arch_tls_pointer;
             pub(super) use scarlet::{Key, get, set};
             use scarlet::{create, destroy};
         }

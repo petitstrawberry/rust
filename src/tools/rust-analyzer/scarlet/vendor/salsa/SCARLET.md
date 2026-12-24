@@ -19,7 +19,10 @@ Local differences from that archive are limited to:
 - `src/zalsa.rs`: on Scarlet, skip the pending-write unwind at
   `Zalsa::unwind_if_revision_cancelled`. Its cancellation-check event remains.
 - `Cargo.toml`: add an opt-in host test feature, register the focused integration
-  test, and isolate upstream development targets with an empty `[workspace]`.
+  test, declare the `scarlet` target OS to `check-cfg`, and isolate upstream
+  development targets with an empty `[workspace]`.
+- `src/lib.rs`: allow `elided_lifetimes_in_paths`, which the Rust build enables
+  and Cargo no longer caps now that the crate is a path dependency.
 - Add this provenance/policy note and `tests/scarlet_deferred_cancellation.rs`.
 
 Scarlet uses `panic=abort`. Salsa's ordinary `Cancelled::PendingWrite` calls

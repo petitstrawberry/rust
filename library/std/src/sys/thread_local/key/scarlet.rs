@@ -61,7 +61,7 @@ pub unsafe fn destroy(key: Key) {
 }
 
 pub(crate) unsafe fn run_dtors() {
-    let head = ptr::with_exposed_provenance_mut::<*mut Namespace>(tls_base());
+    let head = namespace_head();
     for _ in 0..DTOR_ROUNDS {
         let mut any = false;
         let mut namespace = unsafe { *head };
@@ -116,7 +116,7 @@ fn tls_slot(key: Key) -> *mut usize {
     if key == 0 || key >= TLS_KEY_COUNT {
         rtabort!("invalid TLS key");
     }
-    let head = ptr::with_exposed_provenance_mut::<*mut Namespace>(tls_base());
+    let head = namespace_head();
     // The head and list are accessed exclusively by their owning thread. Heap
     // allocation here uses Scarlet's native allocator, which does not use TLS.
     unsafe {
@@ -136,6 +136,12 @@ fn tls_slot(key: Key) -> *mut usize {
         *head = namespace;
         &raw mut (*namespace).values[key]
     }
+}
+
+fn namespace_head() -> *mut *mut Namespace {
+    let header = ptr::with_exposed_provenance_mut::<NativeTlsHeader>(tls_base());
+    // SAFETY: tls_base returns the current thread's initialized header.
+    unsafe { (&raw mut (*header).namespace_head).cast() }
 }
 
 fn tls_base() -> usize {
@@ -195,7 +201,7 @@ fn main_tls_base() -> usize {
     // SAFETY: this is a new writable mapping exclusively owned by this thread.
     unsafe {
         ptr::with_exposed_provenance_mut::<NativeTlsHeader>(new_base)
-            .write(NativeTlsHeader::INITIAL);
+            .write(NativeTlsHeader::at(new_base));
     }
 
     // SetTls publishes the initialized mapping in both the kernel's ABI state
@@ -206,6 +212,37 @@ fn main_tls_base() -> usize {
         core::intrinsics::abort();
     }
     new_base
+}
+
+/// Return the FS base, or zero while the process has not set one.
+///
+/// User code cannot read the FS base, but the header there starts with its own
+/// address. Before the first thread has a header, that load would fault, so ask
+/// the kernel until this copy of std has seen one. From then on every thread has
+/// a header: its creator publishes one with clone, and fork copies it.
+#[cfg(target_arch = "x86_64")]
+#[inline]
+pub(crate) fn arch_tls_pointer() -> usize {
+    use crate::sync::atomic::AtomicBool;
+
+    static PUBLISHED: AtomicBool = AtomicBool::new(false);
+
+    if !PUBLISHED.load(Ordering::Relaxed) {
+        if scarlet_sys::syscall0(scarlet_sys::Syscall::GetTls) == 0 {
+            return 0;
+        }
+        PUBLISHED.store(true, Ordering::Relaxed);
+    }
+    let base: usize;
+    // SAFETY: the FS base addresses this thread's header, see above.
+    unsafe {
+        core::arch::asm!(
+            "mov {}, fs:[0]",
+            out(reg) base,
+            options(nostack, readonly, preserves_flags)
+        );
+    }
+    base
 }
 
 #[cfg(target_arch = "aarch64")]

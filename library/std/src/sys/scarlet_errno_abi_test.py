@@ -4,6 +4,7 @@ The host test compiles production helpers with only architectural TLS/syscalls
 stubbed. Aborts become a typed panic so invalid headers can be tested in process.
 This checks the shared-slot contract, not native scheduling or signal safety.
 """
+
 import os
 from pathlib import Path
 import shutil
@@ -31,8 +32,12 @@ def item(source, signature):
 class NativeErrnoAbiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        paths = (STD + "thread_local/key/scarlet.rs", STD + "thread/scarlet.rs",
-                 STD + "pal/scarlet/os.rs", "library/scarlet-abi/src/tls.rs")
+        paths = (
+            STD + "thread_local/key/scarlet.rs",
+            STD + "thread/scarlet.rs",
+            STD + "pal/scarlet/os.rs",
+            "library/scarlet-abi/src/tls.rs",
+        )
         cls.files = {name: (RUST_SOURCE / name).read_text() for name in paths}
         cls.tls = cls.files[STD + "thread_local/key/scarlet.rs"]
         cls.thread = cls.files[STD + "thread/scarlet.rs"]
@@ -40,12 +45,21 @@ class NativeErrnoAbiTests(unittest.TestCase):
 
     def test_production_helpers_share_preserve_and_isolate_errno(self):
         compiler = shutil.which(os.environ.get("RUSTC", "rustc"))
-        self.assertIsNotNone(compiler, "host Rust compiler required: set RUSTC to an executable "
-                             "host rustc path or provide rustc on PATH")
+        self.assertIsNotNone(
+            compiler,
+            "host Rust compiler required: set RUSTC to an executable "
+            "host rustc path or provide rustc on PATH",
+        )
         print(f"Native errno source: {RUST_SOURCE}", flush=True)
-        helpers = "\n".join(item(self.tls, signature) for signature in (
-            "pub(crate) fn ensure_native_tls(", "pub(crate) fn native_errno_location(",
-            "fn checked_native_tls(", "fn main_tls_base("))
+        helpers = "\n".join(
+            item(self.tls, signature)
+            for signature in (
+                "pub(crate) fn ensure_native_tls(",
+                "pub(crate) fn native_errno_location(",
+                "fn checked_native_tls(",
+                "fn main_tls_base(",
+            )
+        )
         helpers += "\n" + item(self.thread, "fn allocate_thread_tls(")
         helpers += "\n" + item(self.files[STD + "pal/scarlet/os.rs"], "pub fn errno(")
         # Same failure branch, observable without aborting the whole Rust test process.
@@ -55,15 +69,18 @@ class NativeErrnoAbiTests(unittest.TestCase):
             source = Path(tmp) / "errno.rs"
             binary = Path(tmp) / "errno-tests"
             source.write_text(production)
-            build = subprocess.run([compiler, "--edition=2024", "--test", str(source),
-                                    "-o", str(binary)], text=True, capture_output=True)
+            build = subprocess.run(
+                [compiler, "--edition=2024", "--test", str(source), "-o", str(binary)],
+                text=True,
+                capture_output=True,
+            )
             self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
             run = subprocess.run([str(binary)], text=True, capture_output=True)
             print(run.stdout, end="", flush=True)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
 
-HOST = r'''
+HOST = r"""
 use std::{cell::{Cell, RefCell}, io, mem, ptr};
 use tls::{NativeTlsHeader, NATIVE_TLS_MAGIC, NATIVE_TLS_MAPPING_SIZE as TLS_MAPPING_SIZE};
 thread_local! {
@@ -75,6 +92,10 @@ thread_local! {
 struct InvalidTls;
 fn host_abort() -> ! { std::panic::panic_any(InvalidTls) }
 fn arch_tls_pointer() -> usize { TP.get() }
+fn assert_self_pointer(_header: &NativeTlsHeader) {
+    #[cfg(target_arch = "x86_64")]
+    assert_eq!(_header.self_pointer, _header as *const _ as usize);
+}
 mod abi {
     pub mod mmap {
         pub const PROT_READ: usize = 1;
@@ -102,6 +123,7 @@ mod scarlet_sys {
         assert_eq!(header.magic, super::NATIVE_TLS_MAGIC, "published before initialization");
         assert_eq!(header.errno, 0);
         assert_eq!(header.namespace_head, 0);
+        super::assert_self_pointer(header);
         super::TP.set(base);
         0
     }
@@ -109,15 +131,17 @@ mod scarlet_sys {
 mod sys { pub mod thread_local { pub mod key {
     pub(crate) use crate::native_errno_location;
 }}}
-'''
+"""
 
 
-REGRESSION = r'''
+REGRESSION = r"""
 #[test]
 fn abi_layout_retains_existing_cleanup_region() {
-    assert_eq!(mem::offset_of!(NativeTlsHeader, namespace_head), 0);
-    assert_eq!(mem::offset_of!(NativeTlsHeader, magic), size_of::<usize>());
-    assert_eq!(mem::offset_of!(NativeTlsHeader, errno), size_of::<usize>() + 4);
+    // x86-64 starts with a pointer to the header itself.
+    let head = if cfg!(target_arch = "x86_64") { size_of::<usize>() } else { 0 };
+    assert_eq!(mem::offset_of!(NativeTlsHeader, namespace_head), head);
+    assert_eq!(mem::offset_of!(NativeTlsHeader, magic), head + size_of::<usize>());
+    assert_eq!(mem::offset_of!(NativeTlsHeader, errno), head + size_of::<usize>() + 4);
     assert_eq!(NATIVE_TLS_MAGIC, 0x53435401);
     assert_eq!(tls::NATIVE_TLS_CLEANUP_OFFSET, 1024 * size_of::<usize>());
     assert_eq!(TLS_MAPPING_SIZE, tls::NATIVE_TLS_CLEANUP_OFFSET + 4096);
@@ -147,6 +171,7 @@ fn child_allocation_initializes_before_any_child_code() {
     assert_eq!(TP.get(), parent);
     let header = unsafe { &*(child as *const NativeTlsHeader) };
     assert_eq!((header.namespace_head, header.magic, header.errno), (0, NATIVE_TLS_MAGIC, 0));
+    assert_self_pointer(header);
     TP.set(child);
     assert_eq!(ensure_native_tls(), child);
     assert_eq!(errno(), 0);
@@ -158,7 +183,7 @@ fn child_allocation_initializes_before_any_child_code() {
 fn errno_never_lazily_initializes_absent_or_incompatible_tls() {
     ALLOW_MAP.set(false);
     for magic in [0, NATIVE_TLS_MAGIC ^ 1] {
-        let mut header = NativeTlsHeader { magic, ..NativeTlsHeader::INITIAL };
+        let mut header = NativeTlsHeader { magic, ..NativeTlsHeader::at(0) };
         for base in [0, &raw mut header as usize] {
             TP.set(base);
             let error = std::panic::catch_unwind(native_errno_location).unwrap_err();
@@ -169,7 +194,8 @@ fn errno_never_lazily_initializes_absent_or_incompatible_tls() {
 }
 #[test]
 fn incompatible_existing_mapping_is_not_reinitialized() {
-    let mut header = NativeTlsHeader { magic: 0, namespace_head: 0x1234, errno: 99 };
+    let mut header =
+        NativeTlsHeader { magic: 0, namespace_head: 0x1234, errno: 99, ..NativeTlsHeader::at(0) };
     TP.set(&raw mut header as usize);
     ALLOW_MAP.set(false);
     assert!(std::panic::catch_unwind(ensure_native_tls).unwrap_err().is::<InvalidTls>());
@@ -189,7 +215,7 @@ fn concurrent_threads_keep_independent_slots() {
     }).collect();
     for thread in threads { thread.join().unwrap(); }
 }
-'''
+"""
 
 
 if __name__ == "__main__":

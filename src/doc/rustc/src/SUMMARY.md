@@ -130,6 +130,7 @@
     - [\*-unknown-netbsd\*](platform-support/netbsd.md)
     - [\*-unknown-openbsd](platform-support/openbsd.md)
     - [\*-unknown-redox](platform-support/redox.md)
+    - [\*-unknown-scarlet](platform-support/scarlet.md)
     - [\*-unknown-uefi](platform-support/unknown-uefi.md)
     - [\*-pc-windows-msvc](platform-support/windows-msvc.md)
     - [\*-uwp-windows-msvc](platform-support/uwp-windows-msvc.md)

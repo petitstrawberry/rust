@@ -12,6 +12,8 @@ expression: clippy
     - Set({clippy::library/panic_unwind})
     - Set({clippy::library/proc_macro})
     - Set({clippy::library/rustc-std-workspace-core})
+    - Set({clippy::library/scarlet-abi})
+    - Set({clippy::library/scarlet-sys})
     - Set({clippy::library/std})
     - Set({clippy::library/std_detect})
     - Set({clippy::library/sysroot})

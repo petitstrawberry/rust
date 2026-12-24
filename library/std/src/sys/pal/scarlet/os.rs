@@ -85,7 +85,8 @@ impl crate::error::Error for JoinPathsError {}
 
 pub fn current_exe() -> io::Result<PathBuf> {
     const AT_EXECFN: usize = 31;
-    let pointer = crate::ptr::with_exposed_provenance::<c_char>(super::__scarlet_getauxval(AT_EXECFN));
+    let pointer =
+        crate::ptr::with_exposed_provenance::<c_char>(super::__scarlet_getauxval(AT_EXECFN));
     if pointer.is_null() {
         return unsupported();
     }

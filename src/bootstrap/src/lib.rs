@@ -89,6 +89,10 @@ const EXTRA_CHECK_CFGS: &[(Option<Mode>, &str, Option<&[&'static str]>)] = &[
     (Some(Mode::ToolStd), "bootstrap", None),
     (Some(Mode::ToolRustcPrivate), "rust_analyzer", None),
     (Some(Mode::ToolStd), "rust_analyzer", None),
+    // The stage0 compiler does not know this target OS.
+    (Some(Mode::Rustc), "target_os", Some(&["scarlet"])),
+    (Some(Mode::Codegen), "target_os", Some(&["scarlet"])),
+    (Some(Mode::ToolRustcPrivate), "target_os", Some(&["scarlet"])),
     // Any library specific cfgs like `target_os`, `target_arch` should be put in
     // priority the `[lints.rust.unexpected_cfgs.check-cfg]` table
     // in the appropriate `library/{std,alloc,core}/Cargo.toml`

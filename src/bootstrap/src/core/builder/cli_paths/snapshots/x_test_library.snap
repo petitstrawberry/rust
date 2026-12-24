@@ -13,6 +13,8 @@ expression: test library
     - Set({test::library/panic_unwind})
     - Set({test::library/proc_macro})
     - Set({test::library/rustc-std-workspace-core})
+    - Set({test::library/scarlet-abi})
+    - Set({test::library/scarlet-sys})
     - Set({test::library/std})
     - Set({test::library/std_detect})
     - Set({test::library/sysroot})

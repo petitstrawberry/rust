@@ -85,6 +85,9 @@
 //@ revisions: aarch64_unknown_redox
 //@ [aarch64_unknown_redox] compile-flags: --target aarch64-unknown-redox
 //@ [aarch64_unknown_redox] needs-llvm-components: aarch64
+//@ revisions: aarch64_unknown_scarlet
+//@ [aarch64_unknown_scarlet] compile-flags: --target aarch64-unknown-scarlet
+//@ [aarch64_unknown_scarlet] needs-llvm-components: aarch64
 //@ revisions: aarch64_unknown_teeos
 //@ [aarch64_unknown_teeos] compile-flags: --target aarch64-unknown-teeos
 //@ [aarch64_unknown_teeos] needs-llvm-components: aarch64
@@ -448,6 +451,9 @@
 //@ revisions: riscv32gc_unknown_linux_musl
 //@ [riscv32gc_unknown_linux_musl] compile-flags: --target riscv32gc-unknown-linux-musl
 //@ [riscv32gc_unknown_linux_musl] needs-llvm-components: riscv
+//@ revisions: riscv32gc_unknown_scarlet
+//@ [riscv32gc_unknown_scarlet] compile-flags: --target riscv32gc-unknown-scarlet
+//@ [riscv32gc_unknown_scarlet] needs-llvm-components: riscv
 //@ revisions: riscv32i_unknown_none_elf
 //@ [riscv32i_unknown_none_elf] compile-flags: --target riscv32i-unknown-none-elf
 //@ [riscv32i_unknown_none_elf] needs-llvm-components: riscv
@@ -487,6 +493,9 @@
 //@ revisions: riscv64_wrs_vxworks
 //@ [riscv64_wrs_vxworks] compile-flags: --target riscv64-wrs-vxworks
 //@ [riscv64_wrs_vxworks] needs-llvm-components: riscv
+//@ revisions: riscv64a23_unknown_scarlet
+//@ [riscv64a23_unknown_scarlet] compile-flags: --target riscv64a23-unknown-scarlet
+//@ [riscv64a23_unknown_scarlet] needs-llvm-components: riscv
 //@ revisions: riscv64gc_unknown_freebsd
 //@ [riscv64gc_unknown_freebsd] compile-flags: --target riscv64gc-unknown-freebsd
 //@ [riscv64gc_unknown_freebsd] needs-llvm-components: riscv
@@ -520,6 +529,9 @@
 //@ revisions: riscv64gc_unknown_redox
 //@ [riscv64gc_unknown_redox] compile-flags: --target riscv64gc-unknown-redox
 //@ [riscv64gc_unknown_redox] needs-llvm-components: riscv
+//@ revisions: riscv64gc_unknown_scarlet
+//@ [riscv64gc_unknown_scarlet] compile-flags: --target riscv64gc-unknown-scarlet
+//@ [riscv64gc_unknown_scarlet] needs-llvm-components: riscv
 //@ revisions: riscv64im_unknown_none_elf
 //@ [riscv64im_unknown_none_elf] compile-flags: --target riscv64im-unknown-none-elf
 //@ [riscv64im_unknown_none_elf] needs-llvm-components: riscv
@@ -700,6 +712,9 @@
 //@ revisions: x86_64_unknown_redox
 //@ [x86_64_unknown_redox] compile-flags: --target x86_64-unknown-redox
 //@ [x86_64_unknown_redox] needs-llvm-components: x86
+//@ revisions: x86_64_unknown_scarlet
+//@ [x86_64_unknown_scarlet] compile-flags: --target x86_64-unknown-scarlet
+//@ [x86_64_unknown_scarlet] needs-llvm-components: x86
 //@ revisions: x86_64_unknown_trusty
 //@ [x86_64_unknown_trusty] compile-flags: --target x86_64-unknown-trusty
 //@ [x86_64_unknown_trusty] needs-llvm-components: x86

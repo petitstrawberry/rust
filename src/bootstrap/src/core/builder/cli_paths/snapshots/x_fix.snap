@@ -127,6 +127,8 @@ expression: fix
     - Set({fix::library/panic_unwind})
     - Set({fix::library/proc_macro})
     - Set({fix::library/rustc-std-workspace-core})
+    - Set({fix::library/scarlet-abi})
+    - Set({fix::library/scarlet-sys})
     - Set({fix::library/std})
     - Set({fix::library/std_detect})
     - Set({fix::library/sysroot})

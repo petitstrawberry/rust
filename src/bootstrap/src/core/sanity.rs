@@ -42,6 +42,7 @@ const STAGE0_MISSING_TARGETS: &[&str] = &[
     "riscv64a23-unknown-scarlet",
     "riscv64im-unknown-none-elf",
     "riscv64gc-unknown-scarlet",
+    "x86_64-unknown-scarlet",
 ];
 
 /// Minimum version threshold for libstdc++ required when using prebuilt LLVM

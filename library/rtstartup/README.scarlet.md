@@ -1,16 +1,17 @@
 # Scarlet executable startup
 
 `scarlet-crt0.o` supplies a weak `_start` in its own text section. The Scarlet
-AArch64 and RV64 targets add this object only to executable link output kinds;
+AArch64, RV64 and x86-64 targets add this object only to executable link output kinds;
 Rust dylibs, cdylibs, and proc macros do not receive it. It calls the C ABI
 `__scarlet_start` exported by std, which can live in the executable or a Rust
 dylib containing statically linked std.
 
 The entry preserves the kernel's stack alignment and forwards these seven
-native register arguments:
+native arguments, all in registers except that x86-64 passes the last one on
+the stack:
 
-1. `argc` (`x0` / `a0`)
-2. `argv` (`x1` / `a1`)
+1. `argc` (`x0` / `a0` / `rdi`)
+2. `argv` (`x1` / `a1` / `rsi`)
 3. `envp`, immediately after the `argv` NULL
 4. `auxv`, immediately after the `envp` NULL
 5. the executable's `main` function
@@ -32,7 +33,8 @@ retain their normal link policy.
 
 Bootstrap assembles the architecture source with the configured target C
 compiler, then installs the object in the target sysroot's `lib` directory. For
-Clang it selects `aarch64-unknown-none` or `riscv64-unknown-none` explicitly; this
+Clang it selects `aarch64-unknown-none`, `riscv64-unknown-none` or
+`x86_64-unknown-none-elf` explicitly; this
 requires neither Scarlet support in the stage0 Rust compiler nor libc headers.
 RV64 uses the `rv64gc` / `lp64d` base ISA and ABI, including for the RVA23
 profile target. RV32 retains its existing static Rust entry.

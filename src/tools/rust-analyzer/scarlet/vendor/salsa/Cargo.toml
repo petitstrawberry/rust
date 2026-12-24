@@ -621,5 +621,9 @@ version = "1.0"
 [target."cfg(any())".dependencies.salsa-macros]
 version = "=0.25.2"
 
+[lints.rust.unexpected_cfgs]
+level = "warn"
+check-cfg = ['cfg(target_os, values("scarlet"))']
+
 # Keep the upstream development targets separate from rust-analyzer's workspace.
 [workspace]

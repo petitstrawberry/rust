@@ -404,7 +404,7 @@ impl File {
     }
 
     pub fn set_permissions(&self, _perm: FilePermissions) -> io::Result<()> {
-        // TODO(scarlet): add a Native FileObject permission mutation syscall
+        // FIXME(scarlet): add a Native FileObject permission mutation syscall
         // once VFS nodes support chmod-style updates.
         unsupported()
     }
@@ -498,7 +498,7 @@ pub fn rename(old: &Path, new: &Path) -> io::Result<()> {
 }
 
 pub fn set_perm(_path: &Path, _perm: FilePermissions) -> io::Result<()> {
-    // TODO(scarlet): add a VFS permission mutation syscall once VFS nodes
+    // FIXME(scarlet): add a VFS permission mutation syscall once VFS nodes
     // support chmod-style updates.
     unsupported()
 }

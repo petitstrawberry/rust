@@ -60,7 +60,7 @@ impl TcpStream {
             return Err(io::ErrorKind::InvalidInput.into());
         }
 
-        // TODO(scarlet): add nonblocking connect or a timed connect syscall.
+        // FIXME(scarlet): add nonblocking connect or a timed connect syscall.
         // Until then, preserve compatibility with clients that always use
         // connect_timeout by falling back to Scarlet's blocking connect path.
         Self::connect(*addr)
@@ -91,7 +91,7 @@ impl TcpStream {
     }
 
     pub fn peek(&self, _: &mut [u8]) -> io::Result<usize> {
-        // TODO(scarlet): expose a socket peek flag or syscall.
+        // FIXME(scarlet): expose a socket peek flag or syscall.
         unsupported()
     }
 
@@ -142,32 +142,32 @@ impl TcpStream {
     }
 
     pub fn set_linger(&self, _: Option<Duration>) -> io::Result<()> {
-        // TODO(scarlet): add linger support to Native sockets.
+        // FIXME(scarlet): add linger support to Native sockets.
         unsupported()
     }
 
     pub fn linger(&self) -> io::Result<Option<Duration>> {
-        // TODO(scarlet): add linger support to Native sockets.
+        // FIXME(scarlet): add linger support to Native sockets.
         unsupported()
     }
 
     pub fn set_nodelay(&self, _: bool) -> io::Result<()> {
-        // TODO(scarlet): add TCP_NODELAY support to Native TCP sockets.
+        // FIXME(scarlet): add TCP_NODELAY support to Native TCP sockets.
         unsupported()
     }
 
     pub fn nodelay(&self) -> io::Result<bool> {
-        // TODO(scarlet): add TCP_NODELAY support to Native TCP sockets.
+        // FIXME(scarlet): add TCP_NODELAY support to Native TCP sockets.
         unsupported()
     }
 
     pub fn set_ttl(&self, _: u32) -> io::Result<()> {
-        // TODO(scarlet): add TTL socket option support.
+        // FIXME(scarlet): add TTL socket option support.
         unsupported()
     }
 
     pub fn ttl(&self) -> io::Result<u32> {
-        // TODO(scarlet): add TTL socket option support.
+        // FIXME(scarlet): add TTL socket option support.
         unsupported()
     }
 
@@ -269,12 +269,12 @@ impl TcpListener {
     }
 
     pub fn set_ttl(&self, _: u32) -> io::Result<()> {
-        // TODO(scarlet): add TTL socket option support.
+        // FIXME(scarlet): add TTL socket option support.
         unsupported()
     }
 
     pub fn ttl(&self) -> io::Result<u32> {
-        // TODO(scarlet): add TTL socket option support.
+        // FIXME(scarlet): add TTL socket option support.
         unsupported()
     }
 
@@ -383,7 +383,7 @@ impl UdpSocket {
     }
 
     pub fn peek_from(&self, _: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
-        // TODO(scarlet): expose a socket peek flag or syscall.
+        // FIXME(scarlet): expose a socket peek flag or syscall.
         unsupported()
     }
 
@@ -424,32 +424,32 @@ impl UdpSocket {
     }
 
     pub fn set_broadcast(&self, _: bool) -> io::Result<()> {
-        // TODO(scarlet): add broadcast socket option support.
+        // FIXME(scarlet): add broadcast socket option support.
         unsupported()
     }
 
     pub fn broadcast(&self) -> io::Result<bool> {
-        // TODO(scarlet): add broadcast socket option support.
+        // FIXME(scarlet): add broadcast socket option support.
         unsupported()
     }
 
     pub fn set_multicast_loop_v4(&self, _: bool) -> io::Result<()> {
-        // TODO(scarlet): add multicast socket option support.
+        // FIXME(scarlet): add multicast socket option support.
         unsupported()
     }
 
     pub fn multicast_loop_v4(&self) -> io::Result<bool> {
-        // TODO(scarlet): add multicast socket option support.
+        // FIXME(scarlet): add multicast socket option support.
         unsupported()
     }
 
     pub fn set_multicast_ttl_v4(&self, _: u32) -> io::Result<()> {
-        // TODO(scarlet): add multicast socket option support.
+        // FIXME(scarlet): add multicast socket option support.
         unsupported()
     }
 
     pub fn multicast_ttl_v4(&self) -> io::Result<u32> {
-        // TODO(scarlet): add multicast socket option support.
+        // FIXME(scarlet): add multicast socket option support.
         unsupported()
     }
 
@@ -464,7 +464,7 @@ impl UdpSocket {
     }
 
     pub fn join_multicast_v4(&self, _: &Ipv4Addr, _: &Ipv4Addr) -> io::Result<()> {
-        // TODO(scarlet): add multicast group operations.
+        // FIXME(scarlet): add multicast group operations.
         unsupported()
     }
 
@@ -474,7 +474,7 @@ impl UdpSocket {
     }
 
     pub fn leave_multicast_v4(&self, _: &Ipv4Addr, _: &Ipv4Addr) -> io::Result<()> {
-        // TODO(scarlet): add multicast group operations.
+        // FIXME(scarlet): add multicast group operations.
         unsupported()
     }
 
@@ -484,12 +484,12 @@ impl UdpSocket {
     }
 
     pub fn set_ttl(&self, _: u32) -> io::Result<()> {
-        // TODO(scarlet): add TTL socket option support.
+        // FIXME(scarlet): add TTL socket option support.
         unsupported()
     }
 
     pub fn ttl(&self) -> io::Result<u32> {
-        // TODO(scarlet): add TTL socket option support.
+        // FIXME(scarlet): add TTL socket option support.
         unsupported()
     }
 
@@ -509,7 +509,7 @@ impl UdpSocket {
     }
 
     pub fn peek(&self, _: &mut [u8]) -> io::Result<usize> {
-        // TODO(scarlet): expose a socket peek flag or syscall.
+        // FIXME(scarlet): expose a socket peek flag or syscall.
         unsupported()
     }
 

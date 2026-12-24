@@ -10,6 +10,7 @@ riscv32gc-unknown-scarlet
 riscv64gc-unknown-scarlet
 riscv64a23-unknown-scarlet
 aarch64-unknown-scarlet
+x86_64-unknown-scarlet
 ```
 
 The RISC-V variants follow the ISA and calling conventions of the corresponding
@@ -28,6 +29,10 @@ User programs may use hardware single- and double-precision floating point.
 All linked code must use the same ABI; rebuild libraries previously built
 with a soft-float `ilp32` or `lp64` ABI. All Scarlet targets link statically
 with `rust-lld`, abort on panic, and use OS-level thread-local storage.
+
+`x86_64-unknown-scarlet` uses the baseline x86-64 ISA with SSE2, the System V
+calling convention and a red zone. User code cannot read the FS base, so the
+native TLS header starts with a pointer to itself at `fs:0`.
 
 Build the compiler and standard library from this fork:
 

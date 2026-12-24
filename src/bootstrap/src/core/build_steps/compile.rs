@@ -926,11 +926,15 @@ impl Step for StartupObjects {
         // Scarlet's executable entry is assembly, so this step does not need
         // stage0 to recognize the custom Rust target or depend on built std.
         if target.contains("scarlet")
-            && (target.starts_with("aarch64-") || target.starts_with("riscv64"))
+            && (target.starts_with("aarch64-")
+                || target.starts_with("riscv64")
+                || target.starts_with("x86_64-"))
         {
             let (source, clang_target, arch_flags): (&str, &str, &[&str]) =
                 if target.starts_with("aarch64-") {
                     ("scarlet-aarch64.S", "aarch64-unknown-none", &[])
+                } else if target.starts_with("x86_64-") {
+                    ("scarlet-x86_64.S", "x86_64-unknown-none-elf", &[])
                 } else {
                     // The base ISA entry also serves RV64 profile targets.
                     ("scarlet-riscv64.S", "riscv64-unknown-none", &["-march=rv64gc", "-mabi=lp64d"])

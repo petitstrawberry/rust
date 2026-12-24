@@ -17,6 +17,10 @@ channel=$(cat "$(ciCheckoutPath)/src/ci/channel")
 case "${channel}" in
     nightly)
         channel_branch="main"
+        # The Scarlet fork integrates its changes in another branch.
+        if [[ "${GITHUB_REPOSITORY:-rust-lang/rust}" != "rust-lang/rust" ]]; then
+            channel_branch="scarlet-target"
+        fi
         ;;
     beta)
         channel_branch="beta"

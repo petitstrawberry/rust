@@ -1668,6 +1668,7 @@ supported_targets! {
     ("aarch64-unknown-trusty", aarch64_unknown_trusty),
     ("x86_64-unknown-trusty", x86_64_unknown_trusty),
 
+    ("x86_64-unknown-scarlet", x86_64_unknown_scarlet),
     ("riscv32gc-unknown-scarlet", riscv32gc_unknown_scarlet),
     ("riscv32i-unknown-none-elf", riscv32i_unknown_none_elf),
     ("riscv32im-risc0-zkvm-elf", riscv32im_risc0_zkvm_elf),

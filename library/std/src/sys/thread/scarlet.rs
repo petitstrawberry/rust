@@ -1,3 +1,5 @@
+use scarlet_sys::tls::NativeTlsHeader;
+
 use crate::ffi::CStr;
 use crate::mem::ManuallyDrop;
 use crate::num::NonZero;
@@ -6,7 +8,6 @@ use crate::sys::thread_local::key::{TLS_CLEANUP_OFFSET, TLS_MAPPING_SIZE};
 use crate::thread::ThreadInit;
 use crate::time::Duration;
 use crate::{cmp, io, ptr};
-use scarlet_sys::tls::NativeTlsHeader;
 
 const PAGE_SIZE: usize = 4096;
 const STACK_ALIGN: usize = 16;
@@ -56,6 +57,10 @@ impl Thread {
     pub unsafe fn new(stack: usize, init: Box<ThreadInit>) -> io::Result<Thread> {
         let stack = allocate_thread_stack(cmp::max(stack, DEFAULT_MIN_STACK_SIZE))?;
         let stack_top = (stack.stack_base + stack.stack_len - 16) & !(STACK_ALIGN - 1);
+        // The thread enters thread_start without a call, but on x86-64 a function
+        // expects the stack as a call leaves it, below a return address.
+        #[cfg(target_arch = "x86_64")]
+        let stack_top = stack_top - crate::mem::size_of::<usize>();
         let tls_ptr = match allocate_thread_tls() {
             Ok(ptr) => ptr,
             Err(err) => {
@@ -113,12 +118,12 @@ impl Drop for Thread {
 }
 
 pub fn available_parallelism() -> io::Result<NonZero<usize>> {
-    // TODO(scarlet): expose the online CPU count from the kernel.
+    // FIXME(scarlet): expose the online CPU count from the kernel.
     Ok(NonZero::<usize>::MIN)
 }
 
 pub fn current_os_id() -> Option<u64> {
-    // TODO(scarlet): expose a Native thread id distinct from the process id.
+    // FIXME(scarlet): expose a Native thread id distinct from the process id.
     None
 }
 
@@ -128,7 +133,7 @@ pub fn yield_now() {
 
 #[allow(dead_code)]
 pub fn set_name(_name: &CStr) {
-    // TODO(scarlet): expose a Native thread naming operation.
+    // FIXME(scarlet): expose a Native thread naming operation.
 }
 
 pub fn sleep(dur: Duration) {
@@ -182,8 +187,7 @@ fn allocate_thread_tls() -> io::Result<usize> {
     // SAFETY: initialize the new thread's shared header before clone can
     // publish its TLS pointer or run any code on the child thread.
     unsafe {
-        ptr::with_exposed_provenance_mut::<NativeTlsHeader>(base)
-            .write(NativeTlsHeader::INITIAL);
+        ptr::with_exposed_provenance_mut::<NativeTlsHeader>(base).write(NativeTlsHeader::at(base));
     }
     Ok(base)
 }
@@ -269,6 +273,9 @@ fn exit_current_thread(code: i32) -> ! {
 
     abi::exit_current_thread(code);
 }
+
+#[cfg(target_arch = "x86_64")]
+use crate::sys::thread_local::key::arch_tls_pointer;
 
 #[cfg(target_arch = "aarch64")]
 #[inline]

@@ -162,6 +162,7 @@ pub fn link_binary(
                         let machine = match sess.target.arch {
                             Arch::AArch64 => 183,
                             Arch::RiscV32 | Arch::RiscV64 => 243,
+                            Arch::X86_64 => 62,
                             _ => sess.dcx().fatal("unsupported Scarlet ELF architecture"),
                         };
                         let class = if sess.target.pointer_width == 64 { 2 } else { 1 };
