@@ -118,12 +118,12 @@ impl Drop for Thread {
 }
 
 pub fn available_parallelism() -> io::Result<NonZero<usize>> {
-    // TODO(scarlet): expose the online CPU count from the kernel.
+    // FIXME(scarlet): expose the online CPU count from the kernel.
     Ok(NonZero::<usize>::MIN)
 }
 
 pub fn current_os_id() -> Option<u64> {
-    // TODO(scarlet): expose a Native thread id distinct from the process id.
+    // FIXME(scarlet): expose a Native thread id distinct from the process id.
     None
 }
 
@@ -133,7 +133,7 @@ pub fn yield_now() {
 
 #[allow(dead_code)]
 pub fn set_name(_name: &CStr) {
-    // TODO(scarlet): expose a Native thread naming operation.
+    // FIXME(scarlet): expose a Native thread naming operation.
 }
 
 pub fn sleep(dur: Duration) {

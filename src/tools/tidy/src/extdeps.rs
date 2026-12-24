@@ -13,6 +13,9 @@ const ALLOWED_SOURCES: &[&str] = &[
     r#""git+https://github.com/rust-lang/team#a5260e76d3aa894c64c56e6ddc8545b9a98043ec""#,
 ];
 
+/// Git repositories of the Scarlet fork's own dependency ports. `Cargo.lock` pins their revisions.
+const SCARLET_SOURCE_PREFIX: &str = r#""git+https://github.com/petitstrawberry/"#;
+
 /// Checks for external package sources. `root` is the path to the directory that contains the
 /// workspace `Cargo.toml`.
 pub fn check(root: &Path, tidy_ctx: TidyCtx) {
@@ -46,7 +49,7 @@ pub fn check(root: &Path, tidy_ctx: TidyCtx) {
             let source = line.split_once('=').unwrap().1.trim();
 
             // Ensure source is allowed.
-            if !ALLOWED_SOURCES.contains(&source) {
+            if !ALLOWED_SOURCES.contains(&source) && !source.starts_with(SCARLET_SOURCE_PREFIX) {
                 check.error(format!("invalid source: {}", source));
             }
         }

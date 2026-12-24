@@ -77,7 +77,9 @@ custom_entry:
                     "-o", path, *inputs)
                 return path
 
-            crt, executable, runtime, raw = (objects[key] for key in ("crt", "main", "runtime", "custom"))
+            crt, executable, runtime, raw = (
+                objects[key] for key in ("crt", "main", "runtime", "custom")
+            )
             link("static.elf", crt, executable, runtime)
             link("no-constructors.elf", crt, objects["empty"], runtime)
             dso = link("runtime.so", "-shared", "-soname", f"{arch}-runtime.so", runtime)
@@ -88,12 +90,21 @@ custom_entry:
             forbidden = {"main", "__scarlet_start", "__init_array_start", "__init_array_end"}
             for binary in (dso, standalone, alternate):
                 entries = symbols(args.readelf, binary)
-                assert not any("UND" in fields and fields[-1] in forbidden for fields in entries), binary
+                assert not any(
+                    "UND" in fields and fields[-1] in forbidden for fields in entries
+                ), binary
             assert not any(fields[-1] == "_start" for fields in symbols(args.readelf, dso)), dso
             entries = symbols(args.readelf, dynamic)
-            assert any(fields[-1] == "_start" and "UND" not in fields for fields in entries), dynamic
-            assert any(fields[-1] == "__scarlet_start" and "UND" in fields for fields in entries), dynamic
-            print(f"{arch}: static, dynamic, PIE, empty constructors, shared runtime, no_std/custom entry passed")
+            assert any(
+                fields[-1] == "_start" and "UND" not in fields for fields in entries
+            ), dynamic
+            assert any(
+                fields[-1] == "__scarlet_start" and "UND" in fields for fields in entries
+            ), dynamic
+            print(
+                f"{arch}: static, dynamic, PIE, empty constructors, shared runtime, "
+                "no_std/custom entry passed"
+            )
 
 
 if __name__ == "__main__":

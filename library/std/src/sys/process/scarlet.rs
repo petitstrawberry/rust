@@ -124,12 +124,30 @@ impl Command {
         needs_stdin: bool,
         inherited: &[bool; 3],
     ) -> io::Result<(ChildStdio, StdioPipes)> {
-        let (stdin_child, stdin_parent) =
-            setup_stdio_slot(self.stdin.as_ref(), default, needs_stdin, true, StdioRole::Stdin, inherited)?;
-        let (stdout_child, stdout_parent) =
-            setup_stdio_slot(self.stdout.as_ref(), default, true, false, StdioRole::Stdout, inherited)?;
-        let (stderr_child, stderr_parent) =
-            setup_stdio_slot(self.stderr.as_ref(), default, true, false, StdioRole::Stderr, inherited)?;
+        let (stdin_child, stdin_parent) = setup_stdio_slot(
+            self.stdin.as_ref(),
+            default,
+            needs_stdin,
+            true,
+            StdioRole::Stdin,
+            inherited,
+        )?;
+        let (stdout_child, stdout_parent) = setup_stdio_slot(
+            self.stdout.as_ref(),
+            default,
+            true,
+            false,
+            StdioRole::Stdout,
+            inherited,
+        )?;
+        let (stderr_child, stderr_parent) = setup_stdio_slot(
+            self.stderr.as_ref(),
+            default,
+            true,
+            false,
+            StdioRole::Stderr,
+            inherited,
+        )?;
 
         Ok((
             ChildStdio { stdin: stdin_child, stdout: stdout_child, stderr: stderr_child },
@@ -146,9 +164,8 @@ fn setup_stdio_slot(
     role: StdioRole,
     inherited: &[bool; 3],
 ) -> io::Result<(Option<ChildStdioHandle>, Option<ChildPipe>)> {
-    let inherit = |source: usize| {
-        (inherited[source].then_some(ChildStdioHandle::Inherited(source)), None)
-    };
+    let inherit =
+        |source: usize| (inherited[source].then_some(ChildStdioHandle::Inherited(source)), None);
     let stdio = match configured {
         Some(stdio) => stdio,
         None if use_default => default,
@@ -271,7 +288,9 @@ impl PreparedCommand {
     fn new(command: &Command) -> io::Result<Self> {
         let env = command.env.capture();
         let cwd = match command.cwd.as_deref().map(Path::new) {
-            Some(cwd) if cwd.as_os_str().is_empty() => return Err(io::ErrorKind::InvalidInput.into()),
+            Some(cwd) if cwd.as_os_str().is_empty() => {
+                return Err(io::ErrorKind::InvalidInput.into());
+            }
             Some(cwd) if cwd.is_absolute() => cwd.to_path_buf(),
             Some(cwd) => crate::env::current_dir()?.join(cwd),
             None => crate::env::current_dir()?,
@@ -319,7 +338,9 @@ impl PreparedCommand {
             let line = str::from_utf8(&header[2..end])
                 .map_err(|_| io::Error::other("invalid script interpreter"))?;
             let mut words = line.split_whitespace();
-            let interpreter = words.next().filter(|name| name.starts_with('/'))
+            let interpreter = words
+                .next()
+                .filter(|name| name.starts_with('/'))
                 .ok_or_else(|| io::Error::other("invalid script interpreter"))?;
             let mut script_argv = vec![os_to_cstring(OsStr::new(interpreter))?];
             if let Some(option) = words.next() {
@@ -337,7 +358,8 @@ impl PreparedCommand {
 
     fn spawn(&self, handles: &[abi::RawEnvironmentHandleMapping]) -> io::Result<u32> {
         let environment = EnvironmentHandle(
-            abi::environment_current().map_err(|()| io::Error::other("EnvironmentCurrent failed"))?,
+            abi::environment_current()
+                .map_err(|()| io::Error::other("EnvironmentCurrent failed"))?,
         );
         let _keep_alive = (&self.argv_data, &self.envp_data);
         let options = abi::RawEnvironmentExec {
@@ -352,10 +374,8 @@ impl PreparedCommand {
         // SAFETY: self owns all strings, pointer arrays and the executable;
         // the caller owns mapped stdio and the Environment guard owns its handle.
         // All remain live until the synchronous syscall has copied the inputs.
-        unsafe {
-            abi::environment_spawn(environment.0, self.executable.as_raw_handle(), &options)
-        }
-        .map_err(|()| io::Error::other("EnvironmentSpawn failed"))
+        unsafe { abi::environment_spawn(environment.0, self.executable.as_raw_handle(), &options) }
+            .map_err(|()| io::Error::other("EnvironmentSpawn failed"))
     }
 }
 
@@ -572,7 +592,7 @@ impl Process {
     }
 
     pub fn kill(&mut self) -> io::Result<()> {
-        // TODO(scarlet): wire this to Native Kill once syscall 6 has a kernel
+        // FIXME(scarlet): wire this to Native Kill once syscall 6 has a kernel
         // implementation.
         unsupported_process("Child::kill is not supported until Native Kill is implemented")
     }

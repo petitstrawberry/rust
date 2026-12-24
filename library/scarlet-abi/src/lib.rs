@@ -46,7 +46,10 @@ const _: () = {
     assert!(core::mem::size_of::<RawEnvironmentHandleMapping>() == 8);
     assert!(core::mem::size_of::<RawEnvironmentExec>() == 8 + 5 * core::mem::size_of::<usize>());
     assert!(core::mem::offset_of!(RawEnvironmentExec, argv) == 8);
-    assert!(core::mem::offset_of!(RawEnvironmentExec, handle_count) == 8 + 4 * core::mem::size_of::<usize>());
+    assert!(
+        core::mem::offset_of!(RawEnvironmentExec, handle_count)
+            == 8 + 4 * core::mem::size_of::<usize>()
+    );
 };
 
 /// Raw regular file type value used in [`RawFileMetadata::file_type`].

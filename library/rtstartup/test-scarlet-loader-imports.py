@@ -77,7 +77,10 @@ fn main() {
                                     capture_output=True, text=True)
             assert result.returncode != 0 and "missing_application_function" in result.stderr
             assert not bad.exists(), "failed link left an executable behind"
-            print(target + ": loader imports/relocations, ordinary executable, unknown-symbol rejection passed")
+            print(
+                target + ": loader imports/relocations, ordinary executable, "
+                "unknown-symbol rejection passed"
+            )
 
 
 if __name__ == "__main__":

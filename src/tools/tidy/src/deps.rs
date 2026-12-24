@@ -226,6 +226,7 @@ const EXCEPTIONS_CARGO: ExceptionList = &[
     ("bitmaps", "MPL-2.0+"),
     ("im-rc", "MPL-2.0+"),
     ("sized-chunks", "MPL-2.0+"),
+    ("webpki-root-certs", "CDLA-Permissive-2.0"),
     // tidy-alphabetical-end
 ];
 
@@ -856,6 +857,13 @@ fn check_license_exceptions(
         }
         let license = match &pkg.license {
             Some(license) => license,
+            // Scarlet's own crates are MIT, but only the LICENSE file of their repository says so.
+            None if pkg.source.as_ref().is_some_and(|source| {
+                source.repr.starts_with("git+https://github.com/petitstrawberry/Scarlet?")
+            }) =>
+            {
+                continue;
+            }
             None => {
                 check.error(format!(
                     "dependency `{}` in workspace `{workspace}` does not define a license expression",
