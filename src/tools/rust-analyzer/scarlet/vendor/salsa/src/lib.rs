@@ -1,5 +1,7 @@
 #![deny(clippy::undocumented_unsafe_blocks)]
 #![forbid(unsafe_op_in_unsafe_fn)]
+// Cargo caps lints for registry crates but not for this in-tree copy.
+#![allow(elided_lifetimes_in_paths)]
 
 #[cfg(feature = "accumulator")]
 mod accumulator;
