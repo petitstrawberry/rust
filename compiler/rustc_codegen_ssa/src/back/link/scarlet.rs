@@ -85,7 +85,7 @@ mod tests {
 
     #[test]
     fn marks_only_osabi_for_native_executables_and_dsos() {
-        for (class, machine) in [(2, 183), (2, 243), (1, 243)] {
+        for (class, machine) in [(2, 62), (2, 183), (2, 243), (1, 243)] {
             for kind in [2, 3] {
                 for osabi in [0, 3, 83] {
                     let mut expected = image(class, machine, kind);

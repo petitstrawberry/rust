@@ -49,7 +49,8 @@ fn main() {
         hello = root / "hello.rs"
         hello.write_text('fn main() { println!("native hello"); }\n')
         for target, machine in [("aarch64-unknown-scarlet", 183),
-                                ("riscv64gc-unknown-scarlet", 243)]:
+                                ("riscv64gc-unknown-scarlet", 243),
+                                ("x86_64-unknown-scarlet", 62)]:
             command = [args.rustc, "--edition=2024", "--target", target,
                        "-C", "panic=abort", "-C", "opt-level=2", "-D", "linker-messages"]
             binary = root / target

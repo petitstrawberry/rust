@@ -14,9 +14,9 @@ pub use scarlet_abi::{
     FILE_TYPE_BLOCK_DEVICE, FILE_TYPE_CHAR_DEVICE, FILE_TYPE_DIRECTORY, FILE_TYPE_PIPE,
     FILE_TYPE_REGULAR, FILE_TYPE_SOCKET, FILE_TYPE_SYMLINK, FILE_TYPE_UNKNOWN, Pid,
     RawEnvironmentExec, RawEnvironmentHandleMapping, RawFileMetadata, RawHandle,
-    SCTL_SOCKET_GET_NONBLOCK, SCTL_SOCKET_GET_READ_TIMEOUT_MS,
-    SCTL_SOCKET_GET_WRITE_TIMEOUT_MS, SCTL_SOCKET_SET_NONBLOCK, SCTL_SOCKET_SET_READ_TIMEOUT_MS,
-    SCTL_SOCKET_SET_WRITE_TIMEOUT_MS, SCTL_SOCKET_TAKE_ERROR, Syscall, Tid,
+    SCTL_SOCKET_GET_NONBLOCK, SCTL_SOCKET_GET_READ_TIMEOUT_MS, SCTL_SOCKET_GET_WRITE_TIMEOUT_MS,
+    SCTL_SOCKET_SET_NONBLOCK, SCTL_SOCKET_SET_READ_TIMEOUT_MS, SCTL_SOCKET_SET_WRITE_TIMEOUT_MS,
+    SCTL_SOCKET_TAKE_ERROR, Syscall, Tid,
 };
 
 #[cfg(target_arch = "aarch64")]
@@ -24,6 +24,9 @@ pub use scarlet_abi::{
 mod arch;
 #[cfg(any(target_arch = "riscv32", target_arch = "riscv64"))]
 #[path = "arch/riscv.rs"]
+mod arch;
+#[cfg(target_arch = "x86_64")]
+#[path = "arch/x86_64.rs"]
 mod arch;
 
 pub use scarlet_abi::{fs, native_scalar, tls};

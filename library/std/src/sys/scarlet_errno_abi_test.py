@@ -75,6 +75,10 @@ thread_local! {
 struct InvalidTls;
 fn host_abort() -> ! { std::panic::panic_any(InvalidTls) }
 fn arch_tls_pointer() -> usize { TP.get() }
+fn assert_self_pointer(_header: &NativeTlsHeader) {
+    #[cfg(target_arch = "x86_64")]
+    assert_eq!(_header.self_pointer, _header as *const _ as usize);
+}
 mod abi {
     pub mod mmap {
         pub const PROT_READ: usize = 1;
@@ -102,6 +106,7 @@ mod scarlet_sys {
         assert_eq!(header.magic, super::NATIVE_TLS_MAGIC, "published before initialization");
         assert_eq!(header.errno, 0);
         assert_eq!(header.namespace_head, 0);
+        super::assert_self_pointer(header);
         super::TP.set(base);
         0
     }
@@ -115,9 +120,11 @@ mod sys { pub mod thread_local { pub mod key {
 REGRESSION = r'''
 #[test]
 fn abi_layout_retains_existing_cleanup_region() {
-    assert_eq!(mem::offset_of!(NativeTlsHeader, namespace_head), 0);
-    assert_eq!(mem::offset_of!(NativeTlsHeader, magic), size_of::<usize>());
-    assert_eq!(mem::offset_of!(NativeTlsHeader, errno), size_of::<usize>() + 4);
+    // x86-64 starts with a pointer to the header itself.
+    let head = if cfg!(target_arch = "x86_64") { size_of::<usize>() } else { 0 };
+    assert_eq!(mem::offset_of!(NativeTlsHeader, namespace_head), head);
+    assert_eq!(mem::offset_of!(NativeTlsHeader, magic), head + size_of::<usize>());
+    assert_eq!(mem::offset_of!(NativeTlsHeader, errno), head + size_of::<usize>() + 4);
     assert_eq!(NATIVE_TLS_MAGIC, 0x53435401);
     assert_eq!(tls::NATIVE_TLS_CLEANUP_OFFSET, 1024 * size_of::<usize>());
     assert_eq!(TLS_MAPPING_SIZE, tls::NATIVE_TLS_CLEANUP_OFFSET + 4096);
@@ -147,6 +154,7 @@ fn child_allocation_initializes_before_any_child_code() {
     assert_eq!(TP.get(), parent);
     let header = unsafe { &*(child as *const NativeTlsHeader) };
     assert_eq!((header.namespace_head, header.magic, header.errno), (0, NATIVE_TLS_MAGIC, 0));
+    assert_self_pointer(header);
     TP.set(child);
     assert_eq!(ensure_native_tls(), child);
     assert_eq!(errno(), 0);
@@ -158,7 +166,7 @@ fn child_allocation_initializes_before_any_child_code() {
 fn errno_never_lazily_initializes_absent_or_incompatible_tls() {
     ALLOW_MAP.set(false);
     for magic in [0, NATIVE_TLS_MAGIC ^ 1] {
-        let mut header = NativeTlsHeader { magic, ..NativeTlsHeader::INITIAL };
+        let mut header = NativeTlsHeader { magic, ..NativeTlsHeader::at(0) };
         for base in [0, &raw mut header as usize] {
             TP.set(base);
             let error = std::panic::catch_unwind(native_errno_location).unwrap_err();
@@ -169,7 +177,8 @@ fn errno_never_lazily_initializes_absent_or_incompatible_tls() {
 }
 #[test]
 fn incompatible_existing_mapping_is_not_reinitialized() {
-    let mut header = NativeTlsHeader { magic: 0, namespace_head: 0x1234, errno: 99 };
+    let mut header =
+        NativeTlsHeader { magic: 0, namespace_head: 0x1234, errno: 99, ..NativeTlsHeader::at(0) };
     TP.set(&raw mut header as usize);
     ALLOW_MAP.set(false);
     assert!(std::panic::catch_unwind(ensure_native_tls).unwrap_err().is::<InvalidTls>());

@@ -44,13 +44,13 @@ __attribute__((noreturn)) void __scarlet_start(word argc, const char **argv,
     for (;;) {}
 }
 """)
-        for arch in ("aarch64", "riscv64"):
+        for arch in ("aarch64", "riscv64", "x86_64"):
             flags = [f"--target={arch}-unknown-none"]
             if arch == "riscv64":
                 flags += ["-march=rv64gc", "-mabi=lp64d"]
             custom = out / f"{arch}-custom.S"
             directive = "%progbits" if arch == "aarch64" else "@progbits"
-            jump = "b" if arch == "aarch64" else "j"
+            jump = {"aarch64": "b", "riscv64": "j", "x86_64": "jmp"}[arch]
             custom.write_text(f"""
 .section .text.custom,"ax",{directive}
 .global _start
