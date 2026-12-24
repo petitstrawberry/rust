@@ -6,12 +6,8 @@ fn owned_file_mapping_reads_from_start_and_outlives_file() {
 
     let name = format!("rustc-owned-mmap-{}", std::process::id());
     let path = std::env::temp_dir().join(name);
-    let mut file = std::fs::OpenOptions::new()
-        .read(true)
-        .write(true)
-        .create_new(true)
-        .open(&path)
-        .unwrap();
+    let mut file =
+        std::fs::OpenOptions::new().read(true).write(true).create_new(true).open(&path).unwrap();
     file.write_all(b"compiler metadata").unwrap();
     // SAFETY: This test alone owns the new file and will not mutate it.
     let mapping = unsafe { Mmap::map(file) }.unwrap();

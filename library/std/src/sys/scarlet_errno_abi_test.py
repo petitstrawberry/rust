@@ -4,6 +4,7 @@ The host test compiles production helpers with only architectural TLS/syscalls
 stubbed. Aborts become a typed panic so invalid headers can be tested in process.
 This checks the shared-slot contract, not native scheduling or signal safety.
 """
+
 import os
 from pathlib import Path
 import shutil
@@ -31,8 +32,12 @@ def item(source, signature):
 class NativeErrnoAbiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        paths = (STD + "thread_local/key/scarlet.rs", STD + "thread/scarlet.rs",
-                 STD + "pal/scarlet/os.rs", "library/scarlet-abi/src/tls.rs")
+        paths = (
+            STD + "thread_local/key/scarlet.rs",
+            STD + "thread/scarlet.rs",
+            STD + "pal/scarlet/os.rs",
+            "library/scarlet-abi/src/tls.rs",
+        )
         cls.files = {name: (RUST_SOURCE / name).read_text() for name in paths}
         cls.tls = cls.files[STD + "thread_local/key/scarlet.rs"]
         cls.thread = cls.files[STD + "thread/scarlet.rs"]
@@ -40,12 +45,21 @@ class NativeErrnoAbiTests(unittest.TestCase):
 
     def test_production_helpers_share_preserve_and_isolate_errno(self):
         compiler = shutil.which(os.environ.get("RUSTC", "rustc"))
-        self.assertIsNotNone(compiler, "host Rust compiler required: set RUSTC to an executable "
-                             "host rustc path or provide rustc on PATH")
+        self.assertIsNotNone(
+            compiler,
+            "host Rust compiler required: set RUSTC to an executable "
+            "host rustc path or provide rustc on PATH",
+        )
         print(f"Native errno source: {RUST_SOURCE}", flush=True)
-        helpers = "\n".join(item(self.tls, signature) for signature in (
-            "pub(crate) fn ensure_native_tls(", "pub(crate) fn native_errno_location(",
-            "fn checked_native_tls(", "fn main_tls_base("))
+        helpers = "\n".join(
+            item(self.tls, signature)
+            for signature in (
+                "pub(crate) fn ensure_native_tls(",
+                "pub(crate) fn native_errno_location(",
+                "fn checked_native_tls(",
+                "fn main_tls_base(",
+            )
+        )
         helpers += "\n" + item(self.thread, "fn allocate_thread_tls(")
         helpers += "\n" + item(self.files[STD + "pal/scarlet/os.rs"], "pub fn errno(")
         # Same failure branch, observable without aborting the whole Rust test process.
@@ -55,15 +69,18 @@ class NativeErrnoAbiTests(unittest.TestCase):
             source = Path(tmp) / "errno.rs"
             binary = Path(tmp) / "errno-tests"
             source.write_text(production)
-            build = subprocess.run([compiler, "--edition=2024", "--test", str(source),
-                                    "-o", str(binary)], text=True, capture_output=True)
+            build = subprocess.run(
+                [compiler, "--edition=2024", "--test", str(source), "-o", str(binary)],
+                text=True,
+                capture_output=True,
+            )
             self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
             run = subprocess.run([str(binary)], text=True, capture_output=True)
             print(run.stdout, end="", flush=True)
             self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
 
-HOST = r'''
+HOST = r"""
 use std::{cell::{Cell, RefCell}, io, mem, ptr};
 use tls::{NativeTlsHeader, NATIVE_TLS_MAGIC, NATIVE_TLS_MAPPING_SIZE as TLS_MAPPING_SIZE};
 thread_local! {
@@ -114,10 +131,10 @@ mod scarlet_sys {
 mod sys { pub mod thread_local { pub mod key {
     pub(crate) use crate::native_errno_location;
 }}}
-'''
+"""
 
 
-REGRESSION = r'''
+REGRESSION = r"""
 #[test]
 fn abi_layout_retains_existing_cleanup_region() {
     // x86-64 starts with a pointer to the header itself.
@@ -198,7 +215,7 @@ fn concurrent_threads_keep_independent_slots() {
     }).collect();
     for thread in threads { thread.join().unwrap(); }
 }
-'''
+"""
 
 
 if __name__ == "__main__":

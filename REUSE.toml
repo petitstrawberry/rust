@@ -34,6 +34,7 @@ path = [
     "RELEASES.md",
     "REUSE.toml",
     "rustfmt.toml",
+    "scarlet-smoke/**",
     "rust-bors.toml",
     "triagebot.toml",
     "typos.toml",
